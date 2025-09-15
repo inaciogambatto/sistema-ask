@@ -1,35 +1,42 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+﻿import { useEffect, useState } from "react"
+import { fetchHealth } from "./api/client"
 
-function App() {
-  const [count, setCount] = useState(0)
+type MenuItem = { key: string; label: string }
+
+const menuItems: MenuItem[] = [
+  { key: "noticias", label: "Notícias" },
+  { key: "campeonatos", label: "Campeonatos" },
+  { key: "vencedores", label: "Vencedores" },
+  { key: "como-comecar", label: "Como começar no Kart" },
+  { key: "seja-socio", label: "Seja sócio" },
+]
+
+export default function App() {
+  const [health, setHealth] = useState<string>("verificando...")
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    fetchHealth()
+      .then((h) => setHealth(h.status))
+      .catch((e) => setError(e.message))
+  }, [])
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
+    <div style={{ fontFamily: "system-ui, Arial, sans-serif", padding: 24 }}>
+      <header style={{ marginBottom: 24 }}>
+        <h1 style={{ margin: 0 }}>Sistema ASK</h1>
+        <small>Backend: {error ? `erro (${error})` : health}</small>
+      </header>
+
+      <nav>
+        <ul style={{ listStyle: "none", padding: 0, display: "flex", gap: 16, flexWrap: "wrap" }}>
+          {menuItems.map((item) => (
+            <li key={item.key} style={{ border: "1px solid #ddd", borderRadius: 8, padding: "8px 12px" }}>
+              <a href="#" style={{ textDecoration: "none", color: "#0a58ca" }}>{item.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
   )
 }
-
-export default App
